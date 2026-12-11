@@ -11,10 +11,9 @@ an icon pack you already have so Moto Launcher can use it. No root is needed, an
   <img src=".github/assets/add-to-morphe.svg" alt="Add to Morphe" height="48">
 </a>
 
-> [!IMPORTANT]
-> **This is not a piracy tool.** The patch only makes an icon pack you already have readable by Moto Launcher.
-> It does not unlock paid features, bypass licence or purchase checks, or change any of the pack's code.
-> See the [disclaimer](#%EF%B8%8F-disclaimer).
+> [!NOTE]
+> The patch only changes how an icon pack you already have presents its icons to Moto Launcher. Everything
+> else about the pack stays as it is; see the [disclaimer](#%EF%B8%8F-disclaimer).
 
 ---
 
@@ -22,7 +21,7 @@ an icon pack you already have so Moto Launcher can use it. No root is needed, an
 
 - [What it does](#-what-it-does)
 - [Requirements](#-requirements)
-- [Quick start](#-quick-start)
+- [Step-by-step guide](#-step-by-step-guide)
 - [Options](#%EF%B8%8F-options)
 - [Custom icon mappings](#%EF%B8%8F-custom-icon-mappings)
 - [Keeping the original pack installed](#-keeping-the-original-pack-installed)
@@ -62,51 +61,109 @@ Nova, Lawnchair, Action Launcher and other launchers.
 ## 📱 Requirements
 
 - A Motorola phone using **Moto App Launcher** as its home screen.
-- A recent version of [**Morphe Manager**](https://morphe.software) on the phone (tested with 2.11.0).
+- A recent version of [**Morphe Manager**](https://morphe.software) on the phone (tested with 2.11.0),
+  with **Expert mode** turned on.
 - An icon pack installed from the Play Store (or its APK). Any pack that ships an `appfilter.xml` works,
   which is almost all of them.
 
 ---
 
-## 🚀 Quick start
+## 🚀 Step-by-step guide
 
-### 1. Add this patch source to Morphe Manager
+### Step 1: Turn on Expert mode in Morphe Manager
 
-Tap the **Add to Morphe** button above, or in Morphe Manager go to **Sources → +** and enter:
+Moto Launcher support is a *universal* patch: it isn't tied to one app, so it works with any icon pack.
+Patching an app that isn't in Morphe's app list, and changing patch options, both need **Expert mode**.
+
+1. Open **Morphe Manager** and go to **Settings → Advanced**.
+2. Turn on **Expert mode** and confirm.
+
+### Step 2: Add this patch source
+
+Tap the **Add to Morphe** button at the top of this page on your phone. Or, in Morphe Manager, open the
+**Sources** tab, tap **+**, and enter:
 
 ```
 https://github.com/3d33p/moto-iconpack-patches
 ```
 
-> [!NOTE]
-> Moto Launcher support is a *universal* patch: it isn't tied to one app, so it works with any icon pack.
-> If it doesn't appear when you pick a pack, check that Morphe Manager is set to show universal patches.
-
-### 2. Patch your icon pack
-
-1. In Morphe Manager, pick your installed icon pack as the app to patch.
-2. Select **Moto Launcher support**.
-3. Optionally, open the patch's options to change the [background colour, icon size](#%EF%B8%8F-options) or
-   add [custom icon mappings](#%EF%B8%8F-custom-icon-mappings).
-4. Start patching.
-
-### 3. Install the patched pack
-
-The patched pack is signed with a different key, so Android won't install it over the Play Store version.
-Either:
-
-- **uninstall the Play Store version** first, then install the patched one, or
-- also select Morphe's **Clone app** patch to install it next to the original
-  (see [Keeping the original pack installed](#-keeping-the-original-pack-installed)).
-
-### 4. Apply it in Moto Launcher
-
-Long-press an empty spot on the home screen → **Personalize** → **Icon packs**, select the pack, and tap **Save**.
+**Moto Icon Pack Patches** now appears in your sources.
 
 > [!TIP]
-> If your phone's Personalize screen has no *Icon packs* entry, open it directly with an app such as
-> [Activity Launcher](https://play.google.com/store/apps/details?id=de.szalkowski.activitylauncher):
-> package `com.motorola.personalize`, activity `IconPacksActivity`.
+> To keep the original pack installed next to the patched one (recommended, see
+> [Keeping the original pack installed](#-keeping-the-original-pack-installed)), also make sure the official
+> **Morphe Patches** source is added. It provides the **Clone app** patch.
+
+### Step 3: Choose your icon pack
+
+1. On Morphe Manager's home screen, tap **Other apps** (*Select other apps*).
+2. Choose **Use installed app** and pick your icon pack from the list.
+   If you have the pack as a file instead, choose the file option to open an APK, APKM, APKS or XAPK.
+
+### Step 4: Select the patch and set its options
+
+1. In the list of patches, find **Moto Launcher support** under **Universal patches** and tick it.
+   Leave other universal patches unticked unless you need them: they aren't made to be combined.
+2. *Recommended:* also tick **Clone app** (from Morphe Patches), so the patched pack installs next to the
+   original instead of replacing it.
+3. Tap **Moto Launcher support** to open its options:
+   - **Background plate color** and **Icon inset**: only matter for packs with PNG icons. The defaults are
+     fine to start with; see [Options](#%EF%B8%8F-options).
+   - **Hide the pack's app icon**: turn on if you don't want a second copy of the pack in your app drawer.
+   - **Custom icon mappings**: add any icons you want to assign yourself; see
+     [Custom icon mappings](#%EF%B8%8F-custom-icon-mappings).
+
+### Step 5: Patch and install
+
+1. Start patching. It takes a few seconds for most packs and longer for very large ones.
+2. When it finishes, tap **Install**.
+   - If you used **Clone app**, the patched pack installs next to the original.
+   - If you didn't, Android refuses to install it over the Play Store version, because the patched pack is
+     signed with a different key. Uninstall the original pack first, then install.
+3. If something fails, the patch log shows why. See [Troubleshooting](#-troubleshooting).
+
+### Step 6: Apply the icon pack in Moto Launcher
+
+You apply the pack from **Moto Launcher's own settings**, not from inside the icon pack's app. This works the
+same whether or not the pack's app icon is hidden.
+
+1. Long-press an empty spot on the home screen and tap **Personalize** (or open *Settings → Personalize*).
+2. Open **Icon packs**.
+3. Select the patched pack. The preview shows a few of its icons.
+4. Tap **Save**.
+
+> [!NOTE]
+> Many icon pack apps have an **Apply** button with a Motorola option. You don't need it: Moto Launcher only
+> reads the pack itself, and the patched pack works without opening its app. If you hid the pack's app icon,
+> Moto Launcher's *Icon packs* screen is the only way to apply it.
+
+### Can't find "Icon packs"?
+
+On some phones and regions the **Icon packs** entry is hidden from the Personalize menu, although the screen
+itself works. You can open it directly:
+
+1. Install [Activity Launcher](https://play.google.com/store/apps/details?id=de.szalkowski.activitylauncher)
+   (or a similar app, such as Shortcut Maker).
+2. Search for **Personalize** (package `com.motorola.personalize`) and expand it.
+3. Tap **IconPacksActivity**. Moto Launcher's *Icon packs* screen opens; continue from step 6.3.
+4. *Optional:* long-press **IconPacksActivity** and create a home screen shortcut, so you can switch
+   packs in one tap later.
+
+With a computer and [adb](https://developer.android.com/tools/adb), this lists the screen's exact name
+on your phone, which you can then open with `adb shell am start -n <name>`:
+
+```bash
+adb shell dumpsys package com.motorola.personalize | grep -i iconpack
+```
+
+### Step 7: Fine-tune (optional)
+
+- **Icon shape:** *Personalize → Styles → Icon shape*. Every icon takes this shape. A squircle or rounded
+  square usually fits converted artwork best.
+- **Icons too big, too small or on the wrong colour:** patch again with a different
+  [plate colour or inset](#%EF%B8%8F-options).
+- **Apps without a themed icon:** give them one with [custom icon mappings](#%EF%B8%8F-custom-icon-mappings),
+  then patch and install again. Re-select the pack in *Icon packs* if the changes don't show right away.
 
 ---
 
@@ -373,24 +430,23 @@ Issues and pull requests are welcome, especially reports of packs that don't con
 
 ## ⚖️ Disclaimer
 
-This project exists to make icon packs that you have obtained legitimately work with Motorola's stock launcher.
-It is **not** intended for, and does not help with, piracy:
+This project makes icon packs you already own work with Motorola's stock launcher. It changes only what
+Moto Launcher needs:
 
-- **No code changes.** The patch only edits the pack's resources and manifest: the icon list
-  (`icon_config.xml`), adaptive versions of the icons, and the intent filter Moto Launcher looks for.
-  It never modifies the pack's program code.
-- **No licence or purchase bypass.** It does not remove, disable or work around licence checks, Google Play
-  purchase verification, in-app purchases or premium features. A pack's own app may show a licence or
-  "activate" message after patching, because the app's signature changed; the patch deliberately leaves
-  that behaviour alone.
-- **Bring your own pack.** The patch only works on an icon pack you already have installed. This repository
-  doesn't contain or distribute any icon packs, icons or APKs, and patched APKs shouldn't be shared.
+- **Resources and manifest only.** The patch edits the pack's icon list (`icon_config.xml`), adds adaptive
+  versions of its icons and the intent filter Moto Launcher looks for. It doesn't modify the pack's code.
+- **Everything else stays the same.** Licence checks, Google Play purchases and premium features are left
+  as they are. Some pack apps show a licence message after patching because the app's signature changed;
+  [Clone app](#-keeping-the-original-pack-installed) lets you keep the original app for those features.
+- **Bring your own pack.** This repository doesn't include any icon packs, icons or APKs. Please don't share
+  patched APKs.
 
-Please buy the icon packs you use and support their creators. If you develop an icon pack and have concerns
-about this project, [open an issue](https://github.com/3d33p/moto-iconpack-patches/issues).
+Icon packs take a lot of work, so please support their creators by buying the packs you use. If you make an
+icon pack and have questions about this project, feel free to
+[open an issue](https://github.com/3d33p/moto-iconpack-patches/issues).
 
-This project isn't affiliated with or endorsed by Motorola, Lenovo, Morphe or any icon pack developer.
-It is provided as is, without warranty; use it at your own risk.
+This project isn't affiliated with or endorsed by Motorola, Lenovo, Morphe or any icon pack developer, and is
+provided as is, without warranty.
 
 ---
 
