@@ -13,7 +13,7 @@ Apply it to any icon pack APK that ships an `appfilter.xml`. It changes resource
 | `res/xml/icon_config.xml` | Generates it from `appfilter.xml` (assets or res/xml, whichever maps more apps), including calendar entries |
 | Adaptive icons only (transparent areas are drawn black) | Wraps every icon that is not adaptive in an `<adaptive-icon>`: a solid colour plate behind the original artwork, inset |
 
-The original icons and `appfilter.xml` are untouched, so the pack still works with Nova, Lawnchair, etc.
+The original icons and `appfilter.xml` are untouched, so the pack still works with Nova, Lawnchair, Action Launcher etc.
 
 ### Options
 
