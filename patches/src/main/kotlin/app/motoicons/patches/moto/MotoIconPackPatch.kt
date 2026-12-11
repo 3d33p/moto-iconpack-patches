@@ -93,7 +93,7 @@ private fun parseCustomMappings(text: String?, drawables: Set<String>): CustomMa
     val packages = mutableSetOf<String>()
     if (text.isNullOrBlank()) return CustomMappings(items, packages)
 
-    text.split('\n', ';').map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("#") }.forEach { line ->
+    text.split('\n', ';', ',').map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("#") }.forEach { line ->
         val parts = line.split('=', limit = 2).map { it.trim() }
         if (parts.size != 2 || parts[0].isEmpty() || parts[1].isEmpty()) {
             logger.warning("Custom mapping skipped, expected package=icon_name: $line")
@@ -180,7 +180,7 @@ val motoIconPackPatch = patch(
         description = """
             Optional. Type your mappings straight into this box; no file is needed.
 
-            One mapping per line, or several on one line separated by ;
+            Add each mapping as its own entry, or put several in one entry separated by ; or ,
             Each mapping is:  app package = icon name
 
             • App package: the app's package name, e.g. com.whatsapp. Find it in the app's
@@ -273,16 +273,29 @@ val motoIconPackPatch = patch(
                 }
             }
         }
+        // Moto Launcher animates the clock app's icon: it reads the foreground as a layer list whose
+        // first three layers are the hour, minute and second hands, and draws nothing when it is not one.
+        // Clock icons therefore get three empty hand layers before the artwork, so they show as a still clock.
+        val clockIcons = items
+            .filter { it.packageName()?.contains("clock", ignoreCase = true) == true }
+            .mapNotNull { it.attributes["drawable"] }
+            .toSet()
+
         toWrap.forEach { name ->
+            val artwork = """<inset android:drawable="@drawable/$name" android:inset="${inset!!}%" />"""
+            val foreground = if (name in clockIcons) {
+                val hand = """<item><rotate android:drawable="@android:color/transparent" /></item>"""
+                "<layer-list>$hand$hand$hand<item>$artwork</item></layer-list>"
+            } else {
+                artwork
+            }
             writeResource(
                 "$WRAPPER_DIR/$wrapperPrefix$name.xml",
                 """
                 <?xml version="1.0" encoding="utf-8"?>
                 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
                     <background android:drawable="@color/$PLATE_COLOR_NAME" />
-                    <foreground>
-                        <inset android:drawable="@drawable/$name" android:inset="${inset!!}%" />
-                    </foreground>
+                    <foreground>$foreground</foreground>
                 </adaptive-icon>
                 """.trimIndent() + "\n"
             )
