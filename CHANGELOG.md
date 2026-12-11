@@ -1,3 +1,9 @@
+## [1.0.0-dev.5](https://github.com/3d33p/moto-iconpack-patches/compare/v1.0.0-dev.4...v1.0.0-dev.5) (2026-12-11)
+
+### ✨ New Features
+
+* option to hide the pack's app icon; list editor for custom mappings ([5358c88](https://github.com/3d33p/moto-iconpack-patches/commit/5358c88cf6ff686a9df992288249c766c05dde09))
+
 ## [1.0.0-dev.4](https://github.com/3d33p/moto-iconpack-patches/compare/v1.0.0-dev.3...v1.0.0-dev.4) (2026-12-11)
 
 ### 🐛 Bug Fixes

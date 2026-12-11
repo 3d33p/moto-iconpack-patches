@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file. If you are not using semantic release, then on every release regenerate this file by running \"./gradlew generatePatchesList\" and commit patches-list.json with patches-bundle.json",
-  "version": "1.0.0-dev.4",
+  "version": "1.0.0-dev.5",
   "patches": [
     {
       "name": "Moto Launcher support",
@@ -37,11 +37,20 @@
           }
         },
         {
+          "key": "hideAppIcon",
+          "title": "Hide the pack's app icon",
+          "description": "Removes the icon pack's own app from the app drawer and home screen. The icons keep working in Moto Launcher, but the pack's app (wallpapers, icon requests, its icon list) can no longer be opened. Patch again without this option to get it back.",
+          "required": true,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "customMappings",
           "title": "Custom icon mappings",
-          "description": "Optional. Type your mappings straight into this box; no file is needed.\n\nAdd each mapping as its own entry, or put several in one entry separated by ; or ,\nEach mapping is:  app package = icon name\n\n• App package: the app's package name, e.g. com.whatsapp. Find it in the app's\n  Play Store link (…?id=com.whatsapp) or in Settings → Apps → the app → App info.\n• Icon name: the name of an icon in this pack. Most pack apps show it when you tap\n  or long-press an icon in their icon list. If the name is wrong, the patch log\n  lists similar names to pick from.\n\nExample:\ncom.whatsapp = whatsapp_alt\ncom.google.android.apps.photos = gallery\n\nA mapping themes an app the pack misses, or swaps the icon the pack chose for it.",
+          "description": "Optional. Type a mapping into the box and tap + to add it; no file is needed.\nAdd one mapping per entry, or several in one entry separated by ; or ,\n\nEach mapping is:  app package = icon name\n\n• App package: the app's package name, e.g. com.whatsapp. Find it in the app's\n  Play Store link (…?id=com.whatsapp) or in Settings → Apps → the app → App info.\n• Icon name: the name of an icon in this pack. Most pack apps show it when you tap\n  or long-press an icon in their icon list. If the name is wrong, the patch log\n  lists similar names to pick from.\n\nExample:\ncom.whatsapp = whatsapp_alt\ncom.google.android.apps.photos = gallery\n\nA mapping themes an app the pack misses, or swaps the icon the pack chose for it.",
           "required": false,
-          "type": "kotlin.String",
+          "type": "kotlin.collections.List<kotlin.String>",
           "default": null,
           "values": null
         }
