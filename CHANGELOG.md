@@ -1,3 +1,9 @@
+## [1.0.0-dev.6](https://github.com/3d33p/moto-iconpack-patches/compare/v1.0.0-dev.5...v1.0.0-dev.6) (2026-12-11)
+
+### 🐛 Bug Fixes
+
+* keep clock icon artwork visible in Moto Launcher ([c10e45c](https://github.com/3d33p/moto-iconpack-patches/commit/c10e45ce21d0392e1e8f5542f857dd88b899a82d))
+
 ## [1.0.0-dev.5](https://github.com/3d33p/moto-iconpack-patches/compare/v1.0.0-dev.4...v1.0.0-dev.5) (2026-12-11)
 
 ### ✨ New Features
