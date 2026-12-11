@@ -1,14 +1,15 @@
 package app.motoicons.patches.moto
 
 import app.morphe.patcher.patch.PatchException
+import app.morphe.patcher.patch.booleanOption
 import app.morphe.patcher.patch.intOption
 import app.morphe.patcher.patch.listDecodableFiles
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.patch.readXml
 import app.morphe.patcher.patch.resourceFile
 import app.morphe.patcher.patch.resourceXml
-import app.morphe.patcher.patch.resourceXmlOrNull
 import app.morphe.patcher.patch.stringOption
+import app.morphe.patcher.patch.stringsOption
 import app.morphe.patcher.xml.XmlElement
 import java.util.logging.Logger
 
@@ -29,7 +30,6 @@ private const val MOTO_ACTION_ICON_PACK_CHANGED = "com.motorola.launcher3.ICON_P
 private const val PLATE_COLOR_NAME = "moto_icon_plate"
 private const val WRAPPER_DIR = "res/drawable-anydpi-v26"
 
-private val CONFIG_SOURCES = listOf("res/xml/icon_config.xml", "assets/appfilter.xml", "res/xml/appfilter.xml")
 private val RESOURCE_NAME = Regex("^[a-z_][a-z0-9_]*$")
 private val COLOR = Regex("^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$")
 
@@ -42,6 +42,10 @@ private val ICON_PACK_ACTIONS = setOf(
     "com.fede.launcher.THEME_ICONPACK",
 )
 
+/** Writes a new resource file, creating its directory first, as the APK may not have that directory yet. */
+private fun writeResource(path: String, text: String) =
+    resourceFile(path, copy = false).apply { parentFile?.mkdirs() }.writeText(text)
+
 private fun String.escapeXml() = replace("&", "&amp;").replace("\"", "&quot;")
     .replace("<", "&lt;").replace(">", "&gt;")
 
@@ -53,7 +57,7 @@ private fun XmlElement.toEntries(): List<Entry> = elements()
     .map { element -> Entry(element.tag, element.attributeNames.associateWith { element.attribute(it)!! }) }
     .toList()
 
-private val COMPONENT_INFO = Regex("""^ComponentInfo\{([^/}]+)/([^}]*)}$""")
+private val COMPONENT_INFO = Regex("""^ComponentInfo\{([^/\}]+)/([^\}]*)\}$""")
 private val PACKAGE_NAME = Regex("^[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+$")
 private val ACTIVITY_NAME = Regex("^\\.?[A-Za-z_$][A-Za-z0-9_$]*(\\.[A-Za-z_$][A-Za-z0-9_$]*)*$")
 
@@ -91,7 +95,7 @@ private fun parseCustomMappings(text: String?, drawables: Set<String>): CustomMa
     val packages = mutableSetOf<String>()
     if (text.isNullOrBlank()) return CustomMappings(items, packages)
 
-    text.split('\n', ';').map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("#") }.forEach { line ->
+    text.split('\n', ';', ',').map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("#") }.forEach { line ->
         val parts = line.split('=', limit = 2).map { it.trim() }
         if (parts.size != 2 || parts[0].isEmpty() || parts[1].isEmpty()) {
             logger.warning("Custom mapping skipped, expected package=icon_name: $line")
@@ -139,9 +143,10 @@ private fun parseCustomMappings(text: String?, drawables: Set<String>): CustomMa
 @Suppress("unused")
 val motoIconPackPatch = patch(
     name = "Moto Launcher support",
-    description = "Makes an icon pack show up in and work with Motorola's stock launcher (Personalize → Icon packs). " +
-        "Adds the Motorola intent filter, an icon_config.xml generated from appfilter.xml and adaptive-icon " +
-        "wrappers for icons that are not adaptive. The pack keeps working with other launchers.",
+    description = "Makes an icon pack work with Motorola's stock launcher (Personalize → Icon packs). " +
+        "Adds what the launcher needs and is missing: its intent filter, an icon_config.xml and adaptive " +
+        "versions of icons that are not adaptive. Packs that support Moto Launcher already keep their own config. " +
+        "Optionally assigns icons to apps of your choice. The pack keeps working with other launchers.",
     default = false,
 ) {
     // No compatibleWith(): a universal patch that can be applied to any icon pack.
@@ -171,99 +176,165 @@ val motoIconPackPatch = patch(
         required = true,
     ) { it != null && it in 5..45 }
 
-    val customMappings by stringOption(
+    val hideAppIcon by booleanOption(
+        key = "hideAppIcon",
+        default = false,
+        title = "Hide the pack's app icon",
+        description = "Removes the icon pack's own app from the app drawer and home screen. The icons keep " +
+            "working in Moto Launcher, but the pack's app (wallpapers, icon requests, its icon list) can no " +
+            "longer be opened. Patch again without this option to get it back.",
+        required = true,
+    )
+
+    // A list option, so Morphe Manager always shows its list editor with a + button.
+    val customMappings by stringsOption(
         key = "customMappings",
         title = "Custom icon mappings",
         description = """
-            Pick icons of this pack for any app, or replace the icon it picks.
-            Separate entries with ; or new lines. Each entry is package=icon_name, where icon_name
-            is the drawable name of an icon in the pack (shown in most icon pack dashboards).
-            Moto Launcher matches icons by package, so the package name is all you need.
-            com.example.app/.MainActivity and ComponentInfo{...} targets are accepted too.
+            Optional. Type a mapping into the box and tap + to add it; no file is needed.
+            Add one mapping per entry, or several in one entry separated by ; or ,
 
-            Example: com.whatsapp=whatsapp_alt; org.example.notes=notes
+            Each mapping is:  app package = icon name
+
+            • App package: the app's package name, e.g. com.whatsapp. Find it in the app's
+              Play Store link (…?id=com.whatsapp) or in Settings → Apps → the app → App info.
+            • Icon name: the name of an icon in this pack. Most pack apps show it when you tap
+              or long-press an icon in their icon list. If the name is wrong, the patch log
+              lists similar names to pick from.
+
+            Example:
+            com.whatsapp = whatsapp_alt
+            com.google.android.apps.photos = gallery
+
+            A mapping themes an app the pack misses, or swaps the icon the pack chose for it.
         """.trimIndent(),
     )
 
     execute {
-        // 1. Read the icon mapping from whichever source maps the most apps.
-        val sources = CONFIG_SOURCES.filter { listDecodableFiles(it).isNotEmpty() }
-        val (source, entries) = sources.map { path ->
-            val entries = try {
-                if (path.startsWith("assets/")) {
-                    resourceFile(path).inputStream().use { readXml(it) }.use { it.root.toEntries() }
-                } else {
-                    resourceXml(path).use { it.root.toEntries() }
-                }
-            } catch (e: Exception) {
-                logger.warning("Could not read $path: ${e.message}")
-                emptyList()
+        // 1. The icon mapping: the pack's own Moto config if it has one, else the appfilter that maps the most apps.
+        fun read(path: String): List<Entry> = try {
+            if (path.startsWith("assets/")) {
+                resourceFile(path).inputStream().use { readXml(it) }.use { it.root.toEntries() }
+            } else {
+                resourceXml(path).use { it.root.toEntries() }
             }
-            path to entries
-        }.maxByOrNull { (_, entries) -> entries.count { it.tag == "item" } }
+        } catch (e: Exception) {
+            logger.warning("Could not read $path: ${e.message}")
+            emptyList()
+        }
+        fun List<Entry>.itemCount() = count { it.tag == "item" }
+
+        val ownConfig = listDecodableFiles("res/xml*/icon_config.xml")
+            .map { it to read(it) }
+            .maxByOrNull { (_, entries) -> entries.itemCount() }
+            ?.takeIf { (_, entries) -> entries.itemCount() > 0 }
+        val (source, entries) = ownConfig
+            ?: (listDecodableFiles("res/xml*/appfilter.xml") + listDecodableFiles("assets/appfilter.xml"))
+                .map { it to read(it) }
+                .maxByOrNull { (_, entries) -> entries.itemCount() }
+                ?.takeIf { (_, entries) -> entries.itemCount() > 0 }
             ?: throw PatchException("This app has no appfilter.xml, so it is not an icon pack this patch can convert.")
 
         val packItems = entries.filter {
             it.tag == "item" && !it.attributes["drawable"].isNullOrEmpty() &&
                 (!it.attributes["component"].isNullOrEmpty() || !it.attributes["package"].isNullOrEmpty())
         }
-        if (packItems.isEmpty()) throw PatchException("$source maps no apps to icons.")
         logger.info("Icon mapping read from $source: ${packItems.size} items")
 
-        // 2. Find the drawables of the pack and which of them are adaptive icons already.
-        val drawableFiles = listDecodableFiles("res/drawable*")
-        val drawables = drawableFiles.map { it.substringAfterLast('/').substringBefore('.') }.toSet()
+        // 2. The drawables of the pack and which of them are adaptive icons already.
+        val drawableFiles = listDecodableFiles("res/drawable*").groupBy { it.substringAfterLast('/').substringBefore('.') }
+        val drawables = drawableFiles.keys
 
         // User mappings come first and replace every mapping the pack has for the same package.
-        val custom = parseCustomMappings(customMappings, drawables)
+        val custom = parseCustomMappings(customMappings?.joinToString("\n"), drawables)
         val items = custom.items + packItems.filter { it.packageName()?.lowercase() !in custom.packages }
 
-        val referenced = items.mapNotNull { it.attributes["drawable"] }.toMutableSet()
         // Moto checks calendar entries before anything else, so a custom mapping drops them for its package.
         val calendars = entries.filter { it.tag == "calendar" && it.packageName()?.lowercase() !in custom.packages }
-        if (calendars.isNotEmpty() && "calendar" in drawables) referenced += "calendar"
+        val calendarDays = calendars.mapNotNull { it.attributes["prefix"] }.distinct()
+            .associateWith { prefix -> (1..31).map { "$prefix$it" }.filter { it in drawables } }
 
-        val adaptive = drawableFiles
-            .filter { it.endsWith(".xml") && it.substringAfterLast('/').removeSuffix(".xml") in referenced }
-            .filter { path ->
+        val referenced = items.mapNotNull { it.attributes["drawable"] }.toSet() + calendarDays.values.flatten()
+
+        // An XML drawable in an -anydpi directory is an adaptive icon in practice. Other XML drawables
+        // are read, as they may be vectors.
+        fun isAdaptive(name: String): Boolean {
+            val files = drawableFiles[name] ?: return false
+            if (files.any { it.endsWith(".xml") && "-anydpi" in it }) return true
+            return files.filter { it.endsWith(".xml") }.any { path ->
                 try {
                     resourceXml(path).use { it.root.tag == "adaptive-icon" }
                 } catch (e: Exception) {
                     false
                 }
             }
-            .map { it.substringAfterLast('/').removeSuffix(".xml") }
-            .toSet()
-
+        }
+        val adaptive = referenced.filter { it in drawables && isAdaptive(it) }.toSet()
         val toWrap = referenced.filter { it in drawables && it !in adaptive && RESOURCE_NAME.matches(it) }.toSet()
-        var suffix = "_moto"
-        while (toWrap.any { it + suffix in drawables }) suffix += "_moto"
-        fun mapped(name: String) = if (name in toWrap) name + suffix else name
+
+        // Wrappers are named prefix + icon name, so a calendar prefix maps onto them too.
+        var wrapperPrefix = "moto_"
+        while (referenced.any { wrapperPrefix + it in drawables }) wrapperPrefix = "m$wrapperPrefix"
+        fun mapped(name: String) = if (name in toWrap) wrapperPrefix + name else name
 
         // 3. Plate color and adaptive-icon wrappers.
-        resourceXml("res/values/colors.xml", copy = false).use { colors ->
-            colors.root.appendChild("color") {
-                setAttribute("name", PLATE_COLOR_NAME)
-                text = plateColor!!
+        if (toWrap.isNotEmpty()) {
+            resourceXml("res/values/colors.xml", copy = false).use { colors ->
+                colors.root.appendChild("color") {
+                    setAttribute("name", PLATE_COLOR_NAME)
+                    text = plateColor!!
+                }
             }
         }
+        // Moto Launcher animates the clock app's icon. It treats the foreground as a layer list, takes the hand
+        // layers' positions from the clock app's own metadata, and removes the second hand's layer. Wherever
+        // those positions fall, artwork in the foreground could be removed, so clock icons carry it in the
+        // background beside the plate, under a foreground of empty layers that the launcher may move or drop.
+        val clockIcons = items
+            .filter { it.packageName()?.contains("clock", ignoreCase = true) == true }
+            .mapNotNull { it.attributes["drawable"] }
+            .toSet()
 
         toWrap.forEach { name ->
-            resourceFile("$WRAPPER_DIR/${name}$suffix.xml", copy = false).writeText(
+            val plate = """<item android:drawable="@color/$PLATE_COLOR_NAME" />"""
+            val artwork = """<inset android:drawable="@drawable/$name" android:inset="${inset!!}%" />"""
+            val (background, foreground) = if (name in clockIcons) {
+                val hand = """<item><rotate android:drawable="@android:color/transparent" /></item>"""
+                "<background><layer-list>$plate<item>$artwork</item></layer-list></background>" to
+                    "<foreground><layer-list>${hand.repeat(8)}</layer-list></foreground>"
+            } else {
+                """<background android:drawable="@color/$PLATE_COLOR_NAME" />""" to "<foreground>$artwork</foreground>"
+            }
+            writeResource(
+                "$WRAPPER_DIR/$wrapperPrefix$name.xml",
                 """
                 <?xml version="1.0" encoding="utf-8"?>
                 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-                    <background android:drawable="@color/$PLATE_COLOR_NAME" />
-                    <foreground>
-                        <inset android:drawable="@drawable/$name" android:inset="${inset!!}%" />
-                    </foreground>
+                    $background
+                    $foreground
                 </adaptive-icon>
                 """.trimIndent() + "\n"
             )
         }
-        logger.info("Wrapped ${toWrap.size} icons, ${adaptive.size} were adaptive already")
 
-        // 4. icon_config.xml in the item format of appfilter.xml, pointing at adaptive drawables.
+        // A calendar prefix moves to the wrappers when any of its days was wrapped. Days that were
+        // adaptive already get an alias under the new name, so all 31 still resolve.
+        val movedPrefixes = calendarDays.filterValues { days -> days.any { it in toWrap } }.keys
+        val aliases = calendarDays.filterKeys { it in movedPrefixes }.values.flatten().filter { it !in toWrap }
+        if (aliases.isNotEmpty()) {
+            resourceXml("res/values/drawables.xml", copy = false).use { values ->
+                aliases.forEach { name ->
+                    values.root.appendChild("item") {
+                        setAttribute("type", "drawable")
+                        setAttribute("name", wrapperPrefix + name)
+                        text = "@drawable/$name"
+                    }
+                }
+            }
+        }
+        logger.info("Wrapped ${toWrap.size} icons that are not adaptive, ${adaptive.size} are adaptive already")
+
+        // 4. icon_config.xml, pointing at adaptive drawables.
         val config = buildString {
             appendLine("""<?xml version="1.0" encoding="utf-8"?>""")
             appendLine("<resources>")
@@ -279,13 +350,10 @@ val motoIconPackPatch = patch(
                 appendLine("""    <item $target drawable="$drawable" />""")
             }
             calendars.forEach { calendar ->
-                val component = calendar.attributes["component"].orEmpty()
+                val component = calendar.attributes["component"].orEmpty().escapeXml()
                 val prefix = calendar.attributes["prefix"].orEmpty()
-                appendLine("""    <calendar component="${component.escapeXml()}" prefix="${prefix.escapeXml()}" />""")
-                // A static fallback for the calendar app.
-                if (component.isNotEmpty() && "calendar" in drawables) {
-                    appendLine("""    <item component="${component.escapeXml()}" drawable="${mapped("calendar")}" />""")
-                }
+                val newPrefix = if (prefix in movedPrefixes) wrapperPrefix + prefix else prefix
+                appendLine("""    <calendar component="$component" prefix="${newPrefix.escapeXml()}" />""")
             }
             entries.filter { it.tag !in setOf("item", "calendar", "resources", "version") }.forEach { extra ->
                 val attributes = extra.attributes.entries.joinToString(" ") { (k, v) -> "$k=\"${v.escapeXml()}\"" }
@@ -293,42 +361,55 @@ val motoIconPackPatch = patch(
             }
             appendLine("</resources>")
         }
-        resourceFile("res/xml/icon_config.xml", copy = false).writeText(config)
-
-        // Moto reads theme_resources.xml only when icon_config.xml is missing, so other files are left alone.
+        writeResource("res/xml/icon_config.xml", config)
 
         // 5. Make the pack discoverable by Moto Launcher.
         resourceXml("AndroidManifest.xml").use { manifest ->
             val activities = (manifest.elements("activity") + manifest.elements("activity-alias")).toList()
-            fun actionsOf(activity: XmlElement) = activity.children("intent-filter")
-                .flatMap { it.children("action") }
-                .mapNotNull { it.attribute("android:name") }
 
-            if (activities.any { MOTO_ACTION_ICON_PACK in actionsOf(it) }) {
+            if (activities.any { MOTO_ACTION_ICON_PACK in it.intentActions() }) {
                 logger.info("Moto intent filter already present")
-                return@use
+            } else {
+                addMotoIntentFilter(activities)
             }
 
-            val target = activities.firstOrNull { activity ->
-                val filters = activity.children("intent-filter")
-                filters.any { filter ->
-                    filter.children("action").any { it.attribute("android:name") == "android.intent.action.MAIN" } &&
-                        filter.children("category").any {
-                            it.attribute("android:name") == "android.intent.category.LAUNCHER"
-                        }
-                }
-            } ?: activities.firstOrNull { activity -> actionsOf(activity).any { it in ICON_PACK_ACTIONS } }
-            ?: activities.firstOrNull()
-            ?: throw PatchException("The manifest has no activity to add the Moto intent filter to.")
-
-            if (target.attribute("android:exported") == "false") target.setAttribute("android:exported", "true")
-
-            target.appendChild("intent-filter") {
-                appendChild("action") { setAttribute("android:name", MOTO_ACTION_ICON_PACK) }
-                appendChild("action") { setAttribute("android:name", MOTO_ACTION_ICON_PACK_CHANGED) }
-                appendChild("category") { setAttribute("android:name", "android.intent.category.DEFAULT") }
+            // 6. Optionally hide the pack's own app. Removing the launcher category from the manifest itself,
+            // not only disabling the activity, also keeps Android from adding a placeholder "App info" icon.
+            if (hideAppIcon == true) {
+                val launcherCategories = activities
+                    .flatMap { it.children("intent-filter").toList() }
+                    .flatMap { it.children("category").toList() }
+                    .filter { it.attribute("android:name") == LAUNCHER_CATEGORY }
+                launcherCategories.forEach { it.remove() }
+                logger.info("Hid the app icon: removed ${launcherCategories.size} launcher entries")
             }
-            logger.info("Added the Moto intent filter to ${target.attribute("android:name")}")
         }
     }
+}
+
+private const val LAUNCHER_CATEGORY = "android.intent.category.LAUNCHER"
+
+private fun XmlElement.intentActions() = children("intent-filter")
+    .flatMap { it.children("action") }
+    .mapNotNull { it.attribute("android:name") }
+
+/** Adds the Moto intent filter to the pack's launcher activity, or else to its icon pack activity. */
+private fun addMotoIntentFilter(activities: List<XmlElement>) {
+    val target = activities.firstOrNull { activity ->
+        activity.children("intent-filter").any { filter ->
+            filter.children("action").any { it.attribute("android:name") == "android.intent.action.MAIN" } &&
+                filter.children("category").any { it.attribute("android:name") == LAUNCHER_CATEGORY }
+        }
+    } ?: activities.firstOrNull { activity -> activity.intentActions().any { it in ICON_PACK_ACTIONS } }
+        ?: activities.firstOrNull()
+        ?: throw PatchException("The manifest has no activity to add the Moto intent filter to.")
+
+    if (target.attribute("android:exported") == "false") target.setAttribute("android:exported", "true")
+
+    target.appendChild("intent-filter") {
+        appendChild("action") { setAttribute("android:name", MOTO_ACTION_ICON_PACK) }
+        appendChild("action") { setAttribute("android:name", MOTO_ACTION_ICON_PACK_CHANGED) }
+        appendChild("category") { setAttribute("android:name", "android.intent.category.DEFAULT") }
+    }
+    logger.info("Added the Moto intent filter to ${target.attribute("android:name")}")
 }
