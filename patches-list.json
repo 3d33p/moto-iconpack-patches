@@ -1,5 +1,51 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file. If you are not using semantic release, then on every release regenerate this file by running \"./gradlew generatePatchesList\" and commit patches-list.json with patches-bundle.json",
-  "version": "0.0.0",
-  "patches": []
+  "version": "1.0.0-dev.1",
+  "patches": [
+    {
+      "name": "Moto Launcher support",
+      "description": "Makes an icon pack show up in and work with Motorola's stock launcher (Personalize → Icon packs). Adds the Motorola intent filter, an icon_config.xml generated from appfilter.xml and adaptive-icon wrappers for icons that are not adaptive. The pack keeps working with other launchers.",
+      "default": false,
+      "category": null,
+      "compatiblePackages": null,
+      "options": [
+        {
+          "key": "plateColor",
+          "title": "Background plate color",
+          "description": "Color behind icons that are not adaptive. Moto Launcher draws transparent areas as black, so a solid plate keeps line and translucent icons readable. Use #RRGGBB or #AARRGGBB.",
+          "required": true,
+          "type": "kotlin.String",
+          "default": "#1C1C1E",
+          "values": {
+            "Dark glass": "#1C1C1E",
+            "Black": "#000000",
+            "White": "#FFFFFF",
+            "Material dark grey": "#303030"
+          }
+        },
+        {
+          "key": "inset",
+          "title": "Icon inset",
+          "description": "How far, in percent from 5 to 45, the artwork is shrunk inside the adaptive icon. Larger values give smaller icons; about 24% keeps square artwork inside circle masks.",
+          "required": true,
+          "type": "kotlin.Int",
+          "default": 24,
+          "values": {
+            "Small icons (30%)": 30,
+            "Default (24%)": 24,
+            "Large icons (16%)": 16
+          }
+        },
+        {
+          "key": "customMappings",
+          "title": "Custom icon mappings",
+          "description": "Pick icons of this pack for any app, or replace the icon it picks.\nSeparate entries with ; or new lines. Each entry is package=icon_name, where icon_name\nis the drawable name of an icon in the pack (shown in most icon pack dashboards).\nMoto Launcher matches icons by package, so the package name is all you need.\ncom.example.app/.MainActivity and ComponentInfo{...} targets are accepted too.\n\nExample: com.whatsapp=whatsapp_alt; org.example.notes=notes",
+          "required": false,
+          "type": "kotlin.String",
+          "default": null,
+          "values": null
+        }
+      ]
+    }
+  ]
 }
