@@ -53,7 +53,7 @@ private fun XmlElement.toEntries(): List<Entry> = elements()
     .map { element -> Entry(element.tag, element.attributeNames.associateWith { element.attribute(it)!! }) }
     .toList()
 
-private val COMPONENT_INFO = Regex("""^ComponentInfo\{([^/}]+)/([^}]*)}$""")
+private val COMPONENT_INFO = Regex("""^ComponentInfo\{([^/\}]+)/([^\}]*)\}$""")
 private val PACKAGE_NAME = Regex("^[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+$")
 private val ACTIVITY_NAME = Regex("^\\.?[A-Za-z_$][A-Za-z0-9_$]*(\\.[A-Za-z_$][A-Za-z0-9_$]*)*$")
 
