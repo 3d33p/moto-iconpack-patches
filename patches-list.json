@@ -1,10 +1,10 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file. If you are not using semantic release, then on every release regenerate this file by running \"./gradlew generatePatchesList\" and commit patches-list.json with patches-bundle.json",
-  "version": "1.0.0-dev.2",
+  "version": "1.0.0-dev.3",
   "patches": [
     {
       "name": "Moto Launcher support",
-      "description": "Makes an icon pack show up in and work with Motorola's stock launcher (Personalize → Icon packs). Adds the Motorola intent filter, an icon_config.xml generated from appfilter.xml and adaptive-icon wrappers for icons that are not adaptive. The pack keeps working with other launchers.",
+      "description": "Makes an icon pack work with Motorola's stock launcher (Personalize → Icon packs). Adds what the launcher needs and is missing: its intent filter, an icon_config.xml and adaptive versions of icons that are not adaptive. Packs that support Moto Launcher already keep their own config. Optionally assigns icons to apps of your choice. The pack keeps working with other launchers.",
       "default": false,
       "category": null,
       "compatiblePackages": null,
@@ -39,7 +39,7 @@
         {
           "key": "customMappings",
           "title": "Custom icon mappings",
-          "description": "Pick icons of this pack for any app, or replace the icon it picks.\nSeparate entries with ; or new lines. Each entry is package=icon_name, where icon_name\nis the drawable name of an icon in the pack (shown in most icon pack dashboards).\nMoto Launcher matches icons by package, so the package name is all you need.\ncom.example.app/.MainActivity and ComponentInfo{...} targets are accepted too.\n\nExample: com.whatsapp=whatsapp_alt; org.example.notes=notes",
+          "description": "Optional. Type your mappings straight into this box; no file is needed.\n\nOne mapping per line, or several on one line separated by ;\nEach mapping is:  app package = icon name\n\n• App package: the app's package name, e.g. com.whatsapp. Find it in the app's\n  Play Store link (…?id=com.whatsapp) or in Settings → Apps → the app → App info.\n• Icon name: the name of an icon in this pack. Most pack apps show it when you tap\n  or long-press an icon in their icon list. If the name is wrong, the patch log\n  lists similar names to pick from.\n\nExample:\ncom.whatsapp = whatsapp_alt\ncom.google.android.apps.photos = gallery\n\nA mapping themes an app the pack misses, or swaps the icon the pack chose for it.",
           "required": false,
           "type": "kotlin.String",
           "default": null,

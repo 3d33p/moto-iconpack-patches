@@ -1,3 +1,9 @@
+## [1.0.0-dev.3](https://github.com/3d33p/moto-iconpack-patches/compare/v1.0.0-dev.2...v1.0.0-dev.3) (2026-12-11)
+
+### 🐛 Bug Fixes
+
+* create missing resource folders; keep packs' own Moto config ([0b2e16d](https://github.com/3d33p/moto-iconpack-patches/commit/0b2e16ddeafdcfdf1a1c4123671a303796163167))
+
 ## [1.0.0-dev.2](https://github.com/3d33p/moto-iconpack-patches/compare/v1.0.0-dev.1...v1.0.0-dev.2) (2026-12-11)
 
 ### 🐛 Bug Fixes
