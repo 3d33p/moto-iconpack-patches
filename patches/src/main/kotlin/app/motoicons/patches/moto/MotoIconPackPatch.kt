@@ -286,29 +286,32 @@ val motoIconPackPatch = patch(
                 }
             }
         }
-        // Moto Launcher animates the clock app's icon: it reads the foreground as a layer list whose
-        // first three layers are the hour, minute and second hands, and draws nothing when it is not one.
-        // Clock icons therefore get three empty hand layers before the artwork, so they show as a still clock.
+        // Moto Launcher animates the clock app's icon. It treats the foreground as a layer list, takes the hand
+        // layers' positions from the clock app's own metadata, and removes the second hand's layer. Wherever
+        // those positions fall, artwork in the foreground could be removed, so clock icons carry it in the
+        // background beside the plate, under a foreground of empty layers that the launcher may move or drop.
         val clockIcons = items
             .filter { it.packageName()?.contains("clock", ignoreCase = true) == true }
             .mapNotNull { it.attributes["drawable"] }
             .toSet()
 
         toWrap.forEach { name ->
+            val plate = """<item android:drawable="@color/$PLATE_COLOR_NAME" />"""
             val artwork = """<inset android:drawable="@drawable/$name" android:inset="${inset!!}%" />"""
-            val foreground = if (name in clockIcons) {
+            val (background, foreground) = if (name in clockIcons) {
                 val hand = """<item><rotate android:drawable="@android:color/transparent" /></item>"""
-                "<layer-list>$hand$hand$hand<item>$artwork</item></layer-list>"
+                "<background><layer-list>$plate<item>$artwork</item></layer-list></background>" to
+                    "<foreground><layer-list>${hand.repeat(8)}</layer-list></foreground>"
             } else {
-                artwork
+                """<background android:drawable="@color/$PLATE_COLOR_NAME" />""" to "<foreground>$artwork</foreground>"
             }
             writeResource(
                 "$WRAPPER_DIR/$wrapperPrefix$name.xml",
                 """
                 <?xml version="1.0" encoding="utf-8"?>
                 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-                    <background android:drawable="@color/$PLATE_COLOR_NAME" />
-                    <foreground>$foreground</foreground>
+                    $background
+                    $foreground
                 </adaptive-icon>
                 """.trimIndent() + "\n"
             )
