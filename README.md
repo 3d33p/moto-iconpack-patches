@@ -11,6 +11,11 @@ an icon pack you already have so Moto Launcher can use it. No root is needed, an
   <img src=".github/assets/add-to-morphe.svg" alt="Add to Morphe" height="48">
 </a>
 
+> [!IMPORTANT]
+> **This is not a piracy tool.** The patch only makes an icon pack you already have readable by Moto Launcher.
+> It does not unlock paid features, bypass licence or purchase checks, or change any of the pack's code.
+> See the [disclaimer](#%EF%B8%8F-disclaimer).
+
 ---
 
 ## 📋 Contents
@@ -25,6 +30,7 @@ an icon pack you already have so Moto Launcher can use it. No root is needed, an
 - [Limitations](#%EF%B8%8F-limitations)
 - [How it works](#-how-it-works)
 - [Building from source](#-building-from-source)
+- [Disclaimer](#%EF%B8%8F-disclaimer)
 - [License and credits](#-license-and-credits)
 
 ---
@@ -365,6 +371,29 @@ Issues and pull requests are welcome, especially reports of packs that don't con
 
 ---
 
+## ⚖️ Disclaimer
+
+This project exists to make icon packs that you have obtained legitimately work with Motorola's stock launcher.
+It is **not** intended for, and does not help with, piracy:
+
+- **No code changes.** The patch only edits the pack's resources and manifest: the icon list
+  (`icon_config.xml`), adaptive versions of the icons, and the intent filter Moto Launcher looks for.
+  It never modifies the pack's program code.
+- **No licence or purchase bypass.** It does not remove, disable or work around licence checks, Google Play
+  purchase verification, in-app purchases or premium features. A pack's own app may show a licence or
+  "activate" message after patching, because the app's signature changed; the patch deliberately leaves
+  that behaviour alone.
+- **Bring your own pack.** The patch only works on an icon pack you already have installed. This repository
+  doesn't contain or distribute any icon packs, icons or APKs, and patched APKs shouldn't be shared.
+
+Please buy the icon packs you use and support their creators. If you develop an icon pack and have concerns
+about this project, [open an issue](https://github.com/3d33p/moto-iconpack-patches/issues).
+
+This project isn't affiliated with or endorsed by Motorola, Lenovo, Morphe or any icon pack developer.
+It is provided as is, without warranty; use it at your own risk.
+
+---
+
 ## 📜 License and credits
 
 Licensed under **GPLv3**, see [LICENSE](LICENSE).
@@ -373,6 +402,3 @@ Licensed under **GPLv3**, see [LICENSE](LICENSE).
 - Moto Launcher's icon pack requirements were first documented by
   [moto-iconstudio](https://github.com/chaotic771/moto-iconstudio); this patch is an independent
   reimplementation as a Morphe patch.
-
-This project isn't affiliated with Motorola, Lenovo or any icon pack developer. Icon packs are the work of
-their creators; please buy the packs you use.
