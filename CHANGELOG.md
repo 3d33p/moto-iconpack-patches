@@ -1,3 +1,9 @@
+## [1.0.0-dev.4](https://github.com/3d33p/moto-iconpack-patches/compare/v1.0.0-dev.3...v1.0.0-dev.4) (2026-12-11)
+
+### 🐛 Bug Fixes
+
+* show clock icons and accept comma-separated custom mappings ([bc9430f](https://github.com/3d33p/moto-iconpack-patches/commit/bc9430fd15fec885d16c7e31818ae5ccd29d3fa7))
+
 ## [1.0.0-dev.3](https://github.com/3d33p/moto-iconpack-patches/compare/v1.0.0-dev.2...v1.0.0-dev.3) (2026-12-11)
 
 ### 🐛 Bug Fixes
