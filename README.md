@@ -15,12 +15,30 @@ an icon pack you already have so Moto Launcher can use it. No root is needed, an
 > The patch only changes how an icon pack you already have presents its icons to Moto Launcher. Everything
 > else about the pack stays as it is; see the [disclaimer](#%EF%B8%8F-disclaimer).
 
+
+## 📸 Screenshots
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/lena-white-applied.webp" alt="Lena White applied in Moto Launcher" width="250"></td>
+    <td align="center"><img src="docs/screenshots/pix-applied.webp" alt="Pix Material Expressive applied in Moto Launcher" width="250"></td>
+    <td align="center"><img src="docs/screenshots/moto-icon-pack-picker.webp" alt="Moto Launcher's icon pack picker" width="250"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Lena White</b><br><sub>PNG icons, converted by the patch</sub></td>
+    <td align="center"><b>Pix Material Expressive</b><br><sub>Adaptive icons, plus custom mappings</sub></td>
+    <td align="center"><b>Moto Launcher's icon pack picker</b><br><sub>Patched packs with icon previews</sub></td>
+  </tr>
+</table>
+
 ---
 
 ## 📋 Contents
 
+- [Screenshots](#-screenshots)
 - [What it does](#-what-it-does)
 - [Requirements](#-requirements)
+- [Tested with](#-tested-with)
 - [Step-by-step guide](#-step-by-step-guide)
 - [Options](#%EF%B8%8F-options)
 - [Custom icon mappings](#%EF%B8%8F-custom-icon-mappings)
@@ -65,6 +83,22 @@ Nova, Lawnchair, Action Launcher and other launchers.
   with **Expert mode** turned on.
 - An icon pack installed from the Play Store (or its APK). Any pack that ships an `appfilter.xml` works,
   which is almost all of them.
+
+---
+
+## ✅ Tested with
+
+| Icon pack | Version | Kind of pack | Result |
+|---|---|---|---|
+| [Pix Material Expressive](https://play.google.com/store/apps/details?id=com.pashapuma.pix.material.you.iconpack) | 12.2.0 | Full Moto support, adaptive icons | ✅ Unchanged, custom mappings work |
+| [Lena White](https://play.google.com/store/apps/details?id=one4studio.iconpack.lenawhite) | 2.4.0 | Lists Moto support, PNG icons | ✅ Icons show and apply |
+| [Foxbit](https://play.google.com/store/apps/details?id=com.edzondm.foxbit) | 1.2.2 | No Moto support, PNG icons | ✅ Appears and applies |
+
+On a **motorola edge 70 max** (Android 17) with **Moto App Launcher 17** and **Morphe Manager 2.11.0**.
+
+Tried another pack or phone? Let others know by
+[opening an issue](https://github.com/3d33p/moto-iconpack-patches/issues) with the pack, its version, your
+phone and the result.
 
 ---
 
@@ -113,6 +147,11 @@ https://github.com/3d33p/moto-iconpack-patches
    - **Custom icon mappings**: add any icons you want to assign yourself; see
      [Custom icon mappings](#%EF%B8%8F-custom-icon-mappings).
 
+<p align="center">
+  <img src="docs/screenshots/morphe-patch-selection.webp" alt="Moto Launcher support selected under Universal patches" width="220">
+  <img src="docs/screenshots/morphe-patch-options.webp" alt="Moto Launcher support options" width="220">
+</p>
+
 ### Step 5: Patch and install
 
 1. Start patching. It takes a few seconds for most packs and longer for very large ones.
@@ -131,6 +170,10 @@ same whether or not the pack's app icon is hidden.
 2. Open **Icon packs**.
 3. Select the patched pack. The preview shows a few of its icons.
 4. Tap **Save**.
+
+<p align="center">
+  <img src="docs/screenshots/moto-icon-pack-picker.webp" alt="Moto Launcher icon pack picker" width="220">
+</p>
 
 > [!NOTE]
 > Many icon pack apps have an **Apply** button with a Motorola option. You don't need it: Moto Launcher only
@@ -237,6 +280,10 @@ com.mobiin.gp = mobile_legends_bang_bang
 ```
 
 You can add one mapping per entry, or put several in one entry separated by `;` or `,`.
+
+<p align="center">
+  <img src="docs/screenshots/custom-mappings.webp" alt="Custom icon mappings entered in Morphe Manager" width="220">
+</p>
 
 ### Finding the app package
 
