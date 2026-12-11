@@ -25,8 +25,10 @@ The original icons and `appfilter.xml` are untouched, so the pack still works wi
 
 - **Background plate color**: `#1C1C1E` by default. Use a dark plate for line/translucent packs (Arcticons, Whicons) and the icons' own background colour for opaque square packs.
 - **Icon inset**: 5-45 %, default 24 %. Higher means smaller artwork inside the mask.
-- **Custom icon mappings**: give apps an icon of your choice. Type the mappings into the option's text box in
-  Morphe Manager (no file needed), one per line or separated by `;`, as `app package = icon name`:
+- **Hide the pack's app icon** (off by default): removes the icon pack's own app from the app drawer. The icons keep
+  working in Moto Launcher, but the pack's app (wallpapers, icon requests) can't be opened any more; patch again
+  without the option to get it back.
+- **Custom icon mappings**: give apps an icon of your choice. In Morphe Manager, type each mapping into the option's box and tap + (no file needed), or put several in one entry separated by `;` or `,`, as `app package = icon name`:
 
   ```
   com.whatsapp = whatsapp_alt

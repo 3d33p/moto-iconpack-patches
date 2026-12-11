@@ -1,6 +1,7 @@
 package app.motoicons.patches.moto
 
 import app.morphe.patcher.patch.PatchException
+import app.morphe.patcher.patch.booleanOption
 import app.morphe.patcher.patch.intOption
 import app.morphe.patcher.patch.listDecodableFiles
 import app.morphe.patcher.patch.patch
@@ -8,6 +9,7 @@ import app.morphe.patcher.patch.readXml
 import app.morphe.patcher.patch.resourceFile
 import app.morphe.patcher.patch.resourceXml
 import app.morphe.patcher.patch.stringOption
+import app.morphe.patcher.patch.stringsOption
 import app.morphe.patcher.xml.XmlElement
 import java.util.logging.Logger
 
@@ -174,13 +176,24 @@ val motoIconPackPatch = patch(
         required = true,
     ) { it != null && it in 5..45 }
 
-    val customMappings by stringOption(
+    val hideAppIcon by booleanOption(
+        key = "hideAppIcon",
+        default = false,
+        title = "Hide the pack's app icon",
+        description = "Removes the icon pack's own app from the app drawer and home screen. The icons keep " +
+            "working in Moto Launcher, but the pack's app (wallpapers, icon requests, its icon list) can no " +
+            "longer be opened. Patch again without this option to get it back.",
+        required = true,
+    )
+
+    // A list option, so Morphe Manager always shows its list editor with a + button.
+    val customMappings by stringsOption(
         key = "customMappings",
         title = "Custom icon mappings",
         description = """
-            Optional. Type your mappings straight into this box; no file is needed.
+            Optional. Type a mapping into the box and tap + to add it; no file is needed.
+            Add one mapping per entry, or several in one entry separated by ; or ,
 
-            Add each mapping as its own entry, or put several in one entry separated by ; or ,
             Each mapping is:  app package = icon name
 
             • App package: the app's package name, e.g. com.whatsapp. Find it in the app's
@@ -233,7 +246,7 @@ val motoIconPackPatch = patch(
         val drawables = drawableFiles.keys
 
         // User mappings come first and replace every mapping the pack has for the same package.
-        val custom = parseCustomMappings(customMappings, drawables)
+        val custom = parseCustomMappings(customMappings?.joinToString("\n"), drawables)
         val items = custom.items + packItems.filter { it.packageName()?.lowercase() !in custom.packages }
 
         // Moto checks calendar entries before anything else, so a custom mapping drops them for its package.
@@ -350,35 +363,50 @@ val motoIconPackPatch = patch(
         // 5. Make the pack discoverable by Moto Launcher.
         resourceXml("AndroidManifest.xml").use { manifest ->
             val activities = (manifest.elements("activity") + manifest.elements("activity-alias")).toList()
-            fun actionsOf(activity: XmlElement) = activity.children("intent-filter")
-                .flatMap { it.children("action") }
-                .mapNotNull { it.attribute("android:name") }
 
-            if (activities.any { MOTO_ACTION_ICON_PACK in actionsOf(it) }) {
+            if (activities.any { MOTO_ACTION_ICON_PACK in it.intentActions() }) {
                 logger.info("Moto intent filter already present")
-                return@use
+            } else {
+                addMotoIntentFilter(activities)
             }
 
-            val target = activities.firstOrNull { activity ->
-                val filters = activity.children("intent-filter")
-                filters.any { filter ->
-                    filter.children("action").any { it.attribute("android:name") == "android.intent.action.MAIN" } &&
-                        filter.children("category").any {
-                            it.attribute("android:name") == "android.intent.category.LAUNCHER"
-                        }
-                }
-            } ?: activities.firstOrNull { activity -> actionsOf(activity).any { it in ICON_PACK_ACTIONS } }
-            ?: activities.firstOrNull()
-            ?: throw PatchException("The manifest has no activity to add the Moto intent filter to.")
-
-            if (target.attribute("android:exported") == "false") target.setAttribute("android:exported", "true")
-
-            target.appendChild("intent-filter") {
-                appendChild("action") { setAttribute("android:name", MOTO_ACTION_ICON_PACK) }
-                appendChild("action") { setAttribute("android:name", MOTO_ACTION_ICON_PACK_CHANGED) }
-                appendChild("category") { setAttribute("android:name", "android.intent.category.DEFAULT") }
+            // 6. Optionally hide the pack's own app. Removing the launcher category from the manifest itself,
+            // not only disabling the activity, also keeps Android from adding a placeholder "App info" icon.
+            if (hideAppIcon == true) {
+                val launcherCategories = activities
+                    .flatMap { it.children("intent-filter").toList() }
+                    .flatMap { it.children("category").toList() }
+                    .filter { it.attribute("android:name") == LAUNCHER_CATEGORY }
+                launcherCategories.forEach { it.remove() }
+                logger.info("Hid the app icon: removed ${launcherCategories.size} launcher entries")
             }
-            logger.info("Added the Moto intent filter to ${target.attribute("android:name")}")
         }
     }
+}
+
+private const val LAUNCHER_CATEGORY = "android.intent.category.LAUNCHER"
+
+private fun XmlElement.intentActions() = children("intent-filter")
+    .flatMap { it.children("action") }
+    .mapNotNull { it.attribute("android:name") }
+
+/** Adds the Moto intent filter to the pack's launcher activity, or else to its icon pack activity. */
+private fun addMotoIntentFilter(activities: List<XmlElement>) {
+    val target = activities.firstOrNull { activity ->
+        activity.children("intent-filter").any { filter ->
+            filter.children("action").any { it.attribute("android:name") == "android.intent.action.MAIN" } &&
+                filter.children("category").any { it.attribute("android:name") == LAUNCHER_CATEGORY }
+        }
+    } ?: activities.firstOrNull { activity -> activity.intentActions().any { it in ICON_PACK_ACTIONS } }
+        ?: activities.firstOrNull()
+        ?: throw PatchException("The manifest has no activity to add the Moto intent filter to.")
+
+    if (target.attribute("android:exported") == "false") target.setAttribute("android:exported", "true")
+
+    target.appendChild("intent-filter") {
+        appendChild("action") { setAttribute("android:name", MOTO_ACTION_ICON_PACK) }
+        appendChild("action") { setAttribute("android:name", MOTO_ACTION_ICON_PACK_CHANGED) }
+        appendChild("category") { setAttribute("android:name", "android.intent.category.DEFAULT") }
+    }
+    logger.info("Added the Moto intent filter to ${target.attribute("android:name")}")
 }
