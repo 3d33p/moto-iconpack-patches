@@ -1,3 +1,9 @@
+## [1.1.0](https://github.com/3d33p/moto-iconpack-patches/compare/v1.0.0...v1.1.0) (2026-12-12)
+
+### ✨ New Features
+
+* option to rename the icon pack ([5c46dbe](https://github.com/3d33p/moto-iconpack-patches/commit/5c46dbea6beb14fb1ec75e94c3a2a838ed9c4f55))
+
 ## [1.1.0-dev.1](https://github.com/3d33p/moto-iconpack-patches/compare/v1.0.0...v1.1.0-dev.1) (2026-12-12)
 
 ### ✨ New Features
