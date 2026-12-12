@@ -143,6 +143,7 @@ https://github.com/3d33p/moto-iconpack-patches
 3. Tap **Moto Launcher support** to open its options:
    - **Background plate color** and **Icon inset**: only matter for packs with PNG icons. The defaults are
      fine to start with; see [Options](#%EF%B8%8F-options).
+   - **Icon pack name**: a different name for the patched pack, handy with Clone app.
    - **Hide the pack's app icon**: turn on if you don't want a second copy of the pack in your app drawer.
    - **Custom icon mappings**: add any icons you want to assign yourself; see
      [Custom icon mappings](#%EF%B8%8F-custom-icon-mappings).
@@ -248,6 +249,14 @@ icons look too small.
 > Packs whose icons are adaptive already, such as Pix Material Expressive, are left as they are, and these
 > two options do nothing for them.
 
+### Icon pack name
+
+*Default: empty (keep the pack's own name).*
+
+Renames the pack in Moto Launcher's *Icon packs* picker and in the app drawer, e.g. `Pix (custom)`. Use it
+to tell copies apart when the same pack is installed twice with
+[Clone app](#-keeping-the-original-pack-installed): the original and the clone otherwise have the same name.
+
 ### Hide the pack's app icon
 
 *Default: off.*
@@ -336,7 +345,8 @@ package name (by default the original with `.morphe` added), so it installs next
   identical icons in your app drawer.
 
 If the original pack already supports Moto Launcher (like Pix), both copies appear in the icon pack picker
-under the same name. Pick the one whose preview shows your mapped icons.
+under the same name, unless you give the clone its own with the
+[Icon pack name](#icon-pack-name) option.
 
 ---
 

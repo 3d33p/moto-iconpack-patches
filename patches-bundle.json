@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-11T20:13:03",
-  "description": "## 1.0.0 (2026-12-11)\n\n### ✨ New Features\n\n* Moto Launcher support patch ([29d3f2f](https://github.com/3d33p/moto-iconpack-patches/commit/29d3f2f51e54f4061d39915c87937b67ec825a56))\n* option to hide the pack's app icon; list editor for custom mappings ([5358c88](https://github.com/3d33p/moto-iconpack-patches/commit/5358c88cf6ff686a9df992288249c766c05dde09))\n\n### 🐛 Bug Fixes\n\n* Android regex syntax for custom mappings ([31addeb](https://github.com/3d33p/moto-iconpack-patches/commit/31addeb3a40c2b27baab8399c4da6ebde7826ef6))\n* create missing resource folders; keep packs' own Moto config ([0b2e16d](https://github.com/3d33p/moto-iconpack-patches/commit/0b2e16ddeafdcfdf1a1c4123671a303796163167))\n* keep clock icon artwork visible in Moto Launcher ([c10e45c](https://github.com/3d33p/moto-iconpack-patches/commit/c10e45ce21d0392e1e8f5542f857dd88b899a82d))\n* show clock icons and accept comma-separated custom mappings ([bc9430f](https://github.com/3d33p/moto-iconpack-patches/commit/bc9430fd15fec885d16c7e31818ae5ccd29d3fa7))",
-  "download_url": "https://github.com/3d33p/moto-iconpack-patches/releases/download/v1.0.0/patches-1.0.0.mpp",
+  "created_at": "2026-12-12T09:32:34",
+  "description": "## [1.1.0-dev.1](https://github.com/3d33p/moto-iconpack-patches/compare/v1.0.0...v1.1.0-dev.1) (2026-12-12)\n\n### ✨ New Features\n\n* option to rename the icon pack ([5c46dbe](https://github.com/3d33p/moto-iconpack-patches/commit/5c46dbea6beb14fb1ec75e94c3a2a838ed9c4f55))",
+  "download_url": "https://github.com/3d33p/moto-iconpack-patches/releases/download/v1.1.0-dev.1/patches-1.1.0-dev.1.mpp",
   "signature_download_url": "",
-  "version": "1.0.0"
+  "version": "1.1.0-dev.1"
 }

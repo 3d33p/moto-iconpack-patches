@@ -176,6 +176,16 @@ val motoIconPackPatch = patch(
         required = true,
     ) { it != null && it in 5..45 }
 
+    // The key avoids "icon": Morphe Manager shows a folder picker for text options whose key contains it.
+    val packName by stringOption(
+        key = "packName",
+        default = null,
+        title = "Icon pack name",
+        description = "Optional. A new name for the pack in Moto Launcher's icon pack picker and in the app " +
+            "drawer, e.g. \"Pix (custom)\". Useful when the same pack is installed twice with Clone app. " +
+            "Leave empty to keep the pack's own name.",
+    )
+
     val hideAppIcon by booleanOption(
         key = "hideAppIcon",
         default = false,
@@ -373,7 +383,23 @@ val motoIconPackPatch = patch(
                 addMotoIntentFilter(activities)
             }
 
-            // 6. Optionally hide the pack's own app. Removing the launcher category from the manifest itself,
+            // 6. Optionally rename the pack. Moto's picker may read the name from the app, the icon pack
+            // activity or its intent filter, so all three get it.
+            val newName = packName?.trim()
+            if (!newName.isNullOrEmpty()) {
+                manifest.elements("application").firstOrNull()?.setAttribute("android:label", newName)
+                activities.filter { MOTO_ACTION_ICON_PACK in it.intentActions() }.forEach { activity ->
+                    activity.setAttribute("android:label", newName)
+                    activity.children("intent-filter")
+                        .filter { filter ->
+                            filter.children("action").any { it.attribute("android:name") == MOTO_ACTION_ICON_PACK }
+                        }
+                        .forEach { it.setAttribute("android:label", newName) }
+                }
+                logger.info("Renamed the pack to \"$newName\"")
+            }
+
+            // 7. Optionally hide the pack's own app. Removing the launcher category from the manifest itself,
             // not only disabling the activity, also keeps Android from adding a placeholder "App info" icon.
             if (hideAppIcon == true) {
                 val launcherCategories = activities
