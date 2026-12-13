@@ -60,7 +60,8 @@ No root or computer needed. The whole process takes about 5 minutes.
 ### Step 2: Install an icon pack
 
 1. Open the **Play Store** and install the icon pack you want to use (free or paid).
-   Not sure which? Any pack from the [Tested with](#-tested-with) list works.
+   Not sure which? [Browse icon packs on the Play Store](https://play.google.com/store/search?q=icon%20pack&c=apps)
+   and pick one you like.
 2. You don't need to open the pack or press its **Apply** button: Moto Launcher can't use it yet.
    That's what the next steps fix.
 
@@ -78,7 +79,8 @@ patch options are only shown in **Expert mode**.
 
 ### Step 4: Add this patch to Morphe Manager
 
-1. Open this page on your phone and tap the **Add to Morphe** button at the top, **or**
+1. On your phone, tap **[this link](https://morphe.software/add-source?github=3d33p/moto-iconpack-patches)**
+   (or the **Add to Morphe** button at the top of this page), **or**
 2. in Morphe Manager, open the **Sources** tab, tap **+**, and enter:
 
    ```
@@ -93,7 +95,13 @@ patch options are only shown in **Expert mode**.
 
 ### Step 5: Choose your icon pack in Morphe Manager
 
-1. On Morphe Manager's home screen, tap **Other apps** (*Select other apps*).
+1. On Morphe Manager's home screen, tap the **file button** at the top (highlighted in red below).
+   It opens *Select other apps*, for apps that aren't in Morphe's list.
+
+   <p align="center">
+     <img src="docs/screenshots/morphe-select-app.webp" alt="The file button at the top of Morphe Manager's home screen" width="420">
+   </p>
+
 2. Tap **Use installed app**.
 3. Pick the icon pack you installed in step 2.
 
